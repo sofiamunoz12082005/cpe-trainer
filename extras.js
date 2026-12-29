@@ -147,11 +147,31 @@ var TIPS=[
 ["Cómo estudiar","Poco y cada día. Haz unas flashcards, un modelo de una parte y repasa tus errores. Una vez por semana, un simulacro entero."]];
 function det(t,h){return '<details class="box"><summary>'+t+'</summary><div>'+h+'</div></details>'}
 function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'}
-var TABS=[["consejos","Consejos"],["gramatica","Gramática y vocabulario"],["writing","Guías de Writing"],["frases","Frases útiles"],["temas","Temas"]];
+/* ---------- Apuntes de su Drive (carpeta C2 INGLES y ficha de condicionales) ---------- */
+var COND=[["Zero conditional","Verdades generales, hechos y rutinas.","If + present simple, present simple",["If you heat water, it boils.","If I am late, my teacher gets angry."]],
+["First conditional","Situaciones posibles o probables en el futuro.","If + present simple, will + verbo base",["If it rains, I will take an umbrella.","If she studies, she will pass the exam."]],
+["Second conditional","Situaciones irreales o improbables en el presente o futuro.","If + past simple, would + verbo base",["If I won the lottery, I would buy a house.","If he were taller, he would play basketball."]],
+["Third conditional","Situaciones del pasado que no ocurrieron.","If + past perfect, would have + participio",["If I had studied, I would have passed the exam.","If they had left earlier, they would have caught the bus."]]];
+var BOTH=[["Begin","It began raining.","It began to rain."],["Start","She started working.","She started to work."],["Continue","He continued talking.","He continued to talk."],["Intend","I intend doing more exercise.","I intend to do more exercise."]];
+function table(head,rows){return '<div class="scroll"><table><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+esc(x)+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>'}
+function notes(){
+  var h='<h2 class="sect">Conditionals</h2>'+COND.map(function(c){return det(c[0],'<p>'+c[1]+'</p><p><b>'+c[2]+'</b></p>'+ul(c[3]))}).join("");
+  ["Verb patterns","Binomials","Collocations","Idioms"].forEach(function(f){
+    h+='<h2 class="sect">'+f+'</h2>';
+    deckNames().filter(function(d){return d.indexOf(f+" · ")===0}).forEach(function(d){
+      var rows=X.cards.filter(function(c){return c[0]===d}).map(function(c){return f==="Verb patterns"?[c[1],c[2],c[3]]:[c[1],c[2],c[3]||""]});
+      h+=det(esc(d.slice(f.length+3))+" ("+rows.length+")",table(f==="Verb patterns"?["Verbo","Patrón","Ejemplo"]:["Expresión","Significado","Ejemplo"],rows));
+    });
+    if(f==="Verb patterns")h+=det("Las dos formas con significado parecido",table(["Verbo","-ing","to"],BOTH));
+  });
+  return h;
+}
+var TABS=[["apuntes","Mis apuntes"],["consejos","Consejos"],["gramatica","Gramática y vocabulario"],["writing","Guías de Writing"],["frases","Frases útiles"],["temas","Temas"]];
 function theory(app,tab){
-  tab=tab||"consejos";
+  tab=tab||"apuntes";
   var h='<h1>Teoría y consejos</h1><div class="tabs">'+TABS.map(function(t){return '<a class="tab'+(t[0]===tab?" on":"")+'" href="#/teoria/'+t[0]+'">'+t[1]+'</a>'}).join("")+'</div>';
-  if(tab==="consejos")h+=TIPS.map(function(t){return det(t[0],'<p>'+t[1]+'</p>')}).join("");
+  if(tab==="apuntes")h+=notes();
+  else if(tab==="consejos")h+=TIPS.map(function(t){return det(t[0],'<p>'+t[1]+'</p>')}).join("");
   else if(tab==="gramatica")h+=X.study.map(function(s){return det(s.title,'<div class="scroll">'+s.html+'</div>'+(s.set?'<p><a class="btn" href="#/practica/'+s.set+'">Practicar</a></p>':''))}).join("");
   else if(tab==="writing")h+=X.guides.map(function(g){return det(g.name,'<p><b>'+g.words+' palabras</b> · '+g.register+'</p><h3>Estructura</h3>'+ul(g.structure)+'<h3>Sí</h3>'+ul(g.dos)+'<h3>No</h3>'+ul(g.donts))}).join("")+'<p><a class="btn" href="#/p/8">Ir a las tareas de Writing</a></p><h2 class="sect">Respuestas modelo</h2>'+X.models.map(function(m){return det(m.heading+" ("+m.pill+")",'<p>'+m.task+'</p><hr><p>'+m.model+'</p>')}).join("");
   else if(tab==="frases")h+=X.phrases.map(function(p){return det(p.fn,ul(p.list))}).join("");
