@@ -36,7 +36,7 @@ window.cpeStats=function(){
 };
 
 /* ---------- Practica rapida ---------- */
-var GROUPS=[["Part 1",["mccloze","mccloze2"]],["Part 2",["opencloze","opencloze2"]],["Part 3",["wordform","wordform2"]],["Part 4",["transform","transform2"]],["Part 5",["reading5","reading5b"]],["Part 6",["gapped","gappedb"]],["Part 7",["matching","matchingb"]],["Gramática y vocabulario",["conditionals","verbpatterns","binomials","collocations","idioms"]]];
+var GROUPS=[["Part 1",["mccloze","mccloze2"]],["Part 2",["opencloze","opencloze2"]],["Part 3",["wordform","wordform2"]],["Part 4",["transform","transform2"]],["Part 5",["reading5","reading5b"]],["Part 6",["gapped","gappedb"]],["Part 7",["matching","matchingb"]],["Fichas de gramática C2",["ficha1","ficha2","ficha3"]],["Gramática y vocabulario",["conditionals","verbpatterns","binomials","collocations","idioms"]]];
 function practiceMenu(app){
   var pd=load("cpe:pd",{}),h='<h1>Práctica rápida</h1><p class="lead">Pregunta a pregunta, con explicación al momento. Sigue donde lo dejaste.</p>';
   GROUPS.forEach(function(g){h+='<h2 class="sect">'+g[0]+'</h2><div class="list">';
