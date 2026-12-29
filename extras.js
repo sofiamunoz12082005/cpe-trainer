@@ -36,7 +36,7 @@ window.cpeStats=function(){
 };
 
 /* ---------- Practica rapida ---------- */
-var GROUPS=[["Part 1",["mccloze","mccloze2"]],["Part 2",["opencloze","opencloze2"]],["Part 3",["wordform","wordform2"]],["Part 4",["transform","transform2"]],["Part 5",["reading5","reading5b"]],["Part 6",["gapped","gappedb"]],["Part 7",["matching","matchingb"]],["Gramática y vocabulario",["verbpatterns","binomials","collocations","idioms"]]];
+var GROUPS=[["Part 1",["mccloze","mccloze2"]],["Part 2",["opencloze","opencloze2"]],["Part 3",["wordform","wordform2"]],["Part 4",["transform","transform2"]],["Part 5",["reading5","reading5b"]],["Part 6",["gapped","gappedb"]],["Part 7",["matching","matchingb"]],["Gramática y vocabulario",["conditionals","verbpatterns","binomials","collocations","idioms"]]];
 function practiceMenu(app){
   var pd=load("cpe:pd",{}),h='<h1>Práctica rápida</h1><p class="lead">Pregunta a pregunta, con explicación al momento. Sigue donde lo dejaste.</p>';
   GROUPS.forEach(function(g){h+='<h2 class="sect">'+g[0]+'</h2><div class="list">';
@@ -53,7 +53,8 @@ function practice(app,k,at){
   if(intro&&it.gap)intro=intro.replace(/\[(\d+)\]/g,function(m,n){return +n===it.gap?'<mark>['+n+']</mark>':m});
   var h='<div class="crumbs"><a href="#/practica">Práctica</a> / '+s.title+'</div><div class="meta">'+(i+1)+' de '+s.items.length+(pd[k+":"+i]!==undefined?" · ya hecha":"")+'</div><div class="bar"><i style="width:'+Math.round((i+1)/s.items.length*100)+'%"></i></div>';
   h+='<div class="box" style="margin-top:12px">'+(intro?'<div class="instr text">'+intro+'</div>':'')+'<p>'+it.q+'</p>';
-  if(it.opts)h+='<div class="opts">'+it.opts.map(function(o,n){return '<button type="button" class="opt" data-o="'+n+'"><span class="L">'+"ABCD".charAt(n)+'</span>'+o+'</button>'}).join("")+'</div>';
+  if(it.model)h+='<textarea class="wr" id="rw" rows="3" placeholder="tu frase"></textarea><p><button type="button" class="btn" id="see">Comprobar</button></p>';
+  else if(it.opts)h+='<div class="opts">'+it.opts.map(function(o,n){return '<button type="button" class="opt" data-o="'+n+'"><span class="L">'+"ABCD".charAt(n)+'</span>'+o+'</button>'}).join("")+'</div>';
   else h+='<input class="inl wide" id="gi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tu respuesta"><p><button type="button" class="btn" id="go">Comprobar</button></p>';
   h+='<div id="fb"></div></div><div class="pager">'+(i>0?'<button type="button" class="btn sec2" id="prev">Anterior</button>':'<span></span>')+(i<s.items.length-1?'<button type="button" class="btn sec2" id="next">Siguiente</button>':'<a class="btn sec2" href="#/practica">Terminar</a>')+'</div>';
   app.innerHTML=h;
@@ -65,7 +66,13 @@ function practice(app,k,at){
     mistake(k+":"+i,ok,{src:s.title,q:it.q,ans:ans,why:(it.e||"")+(it.es?" "+it.es:""),link:"#/practica/"+k+"/"+(i+1),html:1});
   }
   all("[data-o]",app).forEach(function(b){b.onclick=function(){if(answered)return;var n=+b.dataset.o;all("[data-o]",app).forEach(function(x){if(+x.dataset.o===it.a)x.classList.add("ok")});if(n!==it.a)b.classList.add("ko");done(n===it.a)}});
-  if(!it.opts){var gi=el("gi"),chk=function(){if(answered||!norm(gi.value))return;var ok=it.a.map(norm).indexOf(norm(gi.value))>-1;gi.classList.add(ok?"mk-ok":"mk-ko");gi.readOnly=true;done(ok)};el("go").onclick=chk;gi.onkeydown=function(e){if(e.key==="Enter")chk()}}
+  if(it.model)el("see").onclick=function(){
+    if(answered)return;var v=el("rw").value;if(!norm(v))return;
+    if(norm(v)===norm(it.model)){done(true);return}
+    el("fb").innerHTML='<p><b>Modelo:</b> '+it.model+'</p><p class="note">Puede haber otra forma válida. ¿La tuya está bien?</p><button type="button" class="btn" id="yes">Sí, está bien</button> <button type="button" class="btn sec2" id="no">No, fallé</button>';
+    el("yes").onclick=function(){done(true)};el("no").onclick=function(){done(false)};
+  };
+  else if(!it.opts){var gi=el("gi"),chk=function(){if(answered||!norm(gi.value))return;var ok=it.a.map(norm).indexOf(norm(gi.value))>-1;gi.classList.add(ok?"mk-ok":"mk-ko");gi.readOnly=true;done(ok)};el("go").onclick=chk;gi.onkeydown=function(e){if(e.key==="Enter")chk()}}
   if(el("prev"))el("prev").onclick=function(){practice(app,k,i-1);window.scrollTo(0,0)};
   if(el("next"))el("next").onclick=function(){practice(app,k,i+1);window.scrollTo(0,0)};
 }
@@ -146,7 +153,7 @@ function theory(app,tab){
   var h='<h1>Teoría y consejos</h1><div class="tabs">'+TABS.map(function(t){return '<a class="tab'+(t[0]===tab?" on":"")+'" href="#/teoria/'+t[0]+'">'+t[1]+'</a>'}).join("")+'</div>';
   if(tab==="consejos")h+=TIPS.map(function(t){return det(t[0],'<p>'+t[1]+'</p>')}).join("");
   else if(tab==="gramatica")h+=X.study.map(function(s){return det(s.title,'<div class="scroll">'+s.html+'</div>'+(s.set?'<p><a class="btn" href="#/practica/'+s.set+'">Practicar</a></p>':''))}).join("");
-  else if(tab==="writing")h+=X.guides.map(function(g){return det(g.name,'<p><b>'+g.words+' palabras</b> · '+g.register+'</p><h3>Estructura</h3>'+ul(g.structure)+'<h3>Sí</h3>'+ul(g.dos)+'<h3>No</h3>'+ul(g.donts))}).join("")+'<p><a class="btn" href="#/p/8">Ir a las tareas de Writing</a></p>';
+  else if(tab==="writing")h+=X.guides.map(function(g){return det(g.name,'<p><b>'+g.words+' palabras</b> · '+g.register+'</p><h3>Estructura</h3>'+ul(g.structure)+'<h3>Sí</h3>'+ul(g.dos)+'<h3>No</h3>'+ul(g.donts))}).join("")+'<p><a class="btn" href="#/p/8">Ir a las tareas de Writing</a></p><h2 class="sect">Respuestas modelo</h2>'+X.models.map(function(m){return det(m.heading+" ("+m.pill+")",'<p>'+m.task+'</p><hr><p>'+m.model+'</p>')}).join("");
   else if(tab==="frases")h+=X.phrases.map(function(p){return det(p.fn,ul(p.list))}).join("");
   else h+=X.topics.map(function(t){return det(t.theme,'<p><i>'+t.thesis+'</i></p><h3>A favor</h3>'+ul(t.forPts)+'<h3>En contra</h3>'+ul(t.againstPts)+'<h3>Vocabulario</h3><p>'+t.vocab+'</p><h3>Esquema</h3><p>'+t.outline+'</p>')}).join("");
   app.innerHTML=h;
@@ -161,6 +168,18 @@ function errors(app){
   app.innerHTML=h;
   all("[data-del]",app).forEach(function(b){b.onclick=function(){l.splice(+b.dataset.del,1);save("cpe:err",l);errors(app)}});
 }
+
+/* ---------- Correccion de Writing con Claude: copia el encargo para pegarlo en claude.ai ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-fix]");if(!b)return;
+  var box=b.closest(".box"),ta=box.querySelector("textarea"),out=box.querySelector(".fixmsg");
+  if(!ta.value.trim()){out.textContent="Escribe primero tu texto.";return}
+  var task=all(".note, .sec, .wtask:not([hidden])",box).map(function(x){return x.textContent}).join("\n");
+  var text="You are a Cambridge C2 Proficiency writing examiner. Mark my answer from 0 to 5 on Content, Communicative Achievement, Organisation and Language. Quote my mistakes and correct them, suggest more advanced alternatives, and give me three priorities. Explain in Spanish.\n\nTASK:\n"+task+"\n\nMY ANSWER:\n"+ta.value;
+  function fail(){out.innerHTML='No se pudo copiar solo. Copia este texto:<textarea class="wr" rows="6" readonly></textarea>';var t=out.querySelector("textarea");t.value=text;t.select()}
+  if(!navigator.clipboard){fail();return}
+  navigator.clipboard.writeText(text).then(function(){out.innerHTML='Copiado. <a href="https://claude.ai/new" target="_blank" rel="noopener">Abre Claude</a> y pégalo.'},fail);
+});
 
 window.extraRoute=function(r,app,setNav){
   if(r[0]==="practica"){setNav("practica");if(r[1])practice(app,r[1],r[2]?+r[2]-1:undefined);else practiceMenu(app)}

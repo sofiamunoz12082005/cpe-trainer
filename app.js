@@ -141,10 +141,10 @@ function render(p,m,pre){ // pre: prefijo para ids (simulacro)
 function renderWriting(m,pre){
   var h='<div class="box"><h2>Part 1</h2><p class="note">Read the two texts below. Write an essay summarising and evaluating the key points from both texts. Use your own words throughout as far as possible, and include your own ideas in your answer. Write your answer in 240-280 words.</p>';
   m.p1.texts.forEach(function(t){h+='<div class="sec"><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p></div>'});
-  h+='<textarea class="wr" rows="12" data-w="1" placeholder="Write your essay here"></textarea><div class="wc" data-wcw="1">0 words</div></div>';
+  h+='<textarea class="wr" rows="12" data-w="1" placeholder="Write your essay here"></textarea><div class="wc" data-wcw="1">0 words</div><p><button type="button" class="btn sec2" data-fix>Corregir con Claude</button></p><div class="fixmsg note" aria-live="polite"></div></div>';
   h+='<div class="box"><h2>Part 2</h2><p class="note">Write an answer to one of the questions in this part. Write your answer in 280-320 words in an appropriate style.</p><div class="tabs" role="tablist">'+m.p2.map(function(t,k){return '<button type="button" data-tab="'+k+'"'+(k===0?' class="on"':'')+'>'+(k+2)+'. '+esc(t[0])+'</button>'}).join("")+'</div>';
   m.p2.forEach(function(t,k){h+='<div class="wtask" data-task="'+k+'"'+(k?' hidden':'')+'><p>'+esc(t[1])+'</p></div>'});
-  h+='<textarea class="wr" rows="12" data-w="2" placeholder="Write your answer here"></textarea><div class="wc" data-wcw="2">0 words</div></div>';
+  h+='<textarea class="wr" rows="12" data-w="2" placeholder="Write your answer here"></textarea><div class="wc" data-wcw="2">0 words</div><p><button type="button" class="btn sec2" data-fix>Corregir con Claude</button></p><div class="fixmsg note" aria-live="polite"></div></div>';
   h+='<div class="box"><h3>Antes de entregar, revisa</h3><ul class="note"><li>Parte 1: resumes las dos ideas de cada texto, las evalúas y das tu opinión, con tus palabras.</li><li>Registro formal, párrafos claros y conectores variados (whereas, notwithstanding, by the same token).</li><li>Vocabulario C2: colocaciones y expresiones precisas, sin repetir.</li><li>Número de palabras dentro del límite.</li></ul>'+(m.plan?'<details><summary>Ver un plan de respuesta para la parte 1</summary><ol class="note">'+m.plan.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol></details>':'')+'</div>';
   return h;
 }
