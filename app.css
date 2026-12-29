@@ -106,3 +106,26 @@ table.prog td,table.prog th{padding:8px 6px;border-bottom:1px solid var(--line);
   .box{padding:14px}
 }
 @media print{.top,.actions,.foot{display:none}body{background:#fff}.box{border:0}}
+.topnav{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.topnav a{white-space:nowrap}
+.stats{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.stat{background:var(--soft);border-radius:10px;padding:10px;text-align:center;text-decoration:none;color:inherit}
+.stat b{display:block;font-size:20px;color:var(--acc)}
+.stat span{font-size:13px;color:var(--mute)}
+.sect{margin-top:20px}
+input.inl.wide{width:100%;max-width:none;padding:10px}
+.sel{font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+a.tab{font-size:15px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.tabs a.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fc{text-align:center}
+.fcq{font-size:24px;font-weight:700;margin:16px 0}
+.fca{font-size:20px;font-weight:650;color:var(--acc2)}
+.grade{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:650}
+details[open] summary{margin-bottom:10px}
+details table{border-collapse:collapse;width:100%;font-size:15px}
+details td,details th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+mark{background:#dbe4ff;font-weight:700}
+.box .opts{margin-top:8px}
+.topnav{flex-wrap:wrap;overflow:visible}

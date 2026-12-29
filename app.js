@@ -52,7 +52,7 @@ function top(){window.scrollTo(0,0);app.focus({preventScroll:true})}
 /* ---------- Portada ---------- */
 function home(){
   setNav("");
-  var h='<h1>C2 Proficiency: modelos de examen</h1><p class="lead">Cada modelo es una parte completa, tal cual sale en el examen, con corrección al momento. Elige una parte y haz un modelo, o haz un simulacro entero.</p><div class="grid">';
+  var h='<h1>C2 Proficiency: modelos de examen</h1><p class="lead">Cada modelo es una parte completa, tal cual sale en el examen, con corrección al momento. Elige una parte y haz un modelo, o haz un simulacro entero.</p>'+window.cpeStats()+'<div class="grid">';
   for(var p=1;p<=8;p++){
     var P=PARTS[p],n=list(p).length,done=0;
     for(var i=0;i<n;i++) if(getBest(p,i)) done++;
@@ -198,6 +198,7 @@ function check(root,p,m,stt){
     if(p===2||p===3||p===4){var acc=c.map(norm);ok=u!==undefined&&acc.indexOf(norm(u))>-1}
     else ok=u===c;
     if(ok) sc+=P.mark;
+    if(u!==undefined&&u!=="") logModel(p,m,n,ok,c);
     var q=root.querySelector('[data-q="'+n+'"]'),fb=q?q.querySelector(".fb"):null,why=whyOf(p,m,n);
     if(p===2||p===3||p===4){
       var inp=root.querySelector('[data-in="'+n+'"]');inp.classList.add(ok?"mk-ok":"mk-ko");inp.readOnly=true;
@@ -211,6 +212,15 @@ function check(root,p,m,stt){
   }
   root.classList.add("done");stt.done=true;
   return {s:sc,m:maxOf(p)};
+}
+
+function logModel(p,m,n,ok,c){
+  var i=list(p).indexOf(m),q,ans,why=whyOf(p,m,n);
+  if(p<=3){var par=m.text.split(/\n\n/).filter(function(x){return x.indexOf("{"+n+"}")>-1})[0]||"";var s=par.split(/(?<=[.!?])\s+/).filter(function(x){return x.indexOf("{"+n+"}")>-1})[0]||par;q=s.replace("{"+n+"}","_____").replace(/\{\d+\}/g,"...");if(p===3)q+=" ("+m.s[n][0]+")"}
+  else if(p===4){var it=m.items[n-1];q=it[0]+" ["+it[1]+"] "+it[2]+" _____ "+it[3]}
+  else if(p===5){q=m.q[n-1][0]} else if(p===7){q=m.q[n-1][0]} else q=(m.t||"")+": hueco "+(PARTS[p].first+n-1);
+  ans=p===1?m.o[n][c]:p<=4?c[0]:p===5?m.q[n-1][1][c]:L[c];
+  window.cpeLog("m"+p+":"+i+":"+n,ok,{src:PARTS[p].name+" · Modelo "+(i+1)+" · pregunta "+(PARTS[p].first+n-1),q:q,ans:ans,why:why,link:"#/p/"+p+"/"+(i+1)});
 }
 
 /* ---------- Modelo individual ---------- */
@@ -272,7 +282,7 @@ function mock(i){
 /* ---------- Progreso ---------- */
 function progress(){
   setNav("progreso");
-  var h='<h1>Tu progreso</h1><p class="lead">Se guarda en este navegador. Muestra tu mejor nota en cada parte.</p><div class="box"><table class="prog"><tr><th>Parte</th><th>Modelos hechos</th><th>Media</th></tr>';
+  var h='<h1>Tu progreso</h1><p class="lead">Se guarda en este navegador. Muestra tu mejor nota en cada parte.</p>'+window.cpeStats()+'<div class="box"><table class="prog"><tr><th>Parte</th><th>Modelos hechos</th><th>Media</th></tr>';
   for(var p=1;p<=7;p++){var n=list(p).length,d=0,s=0,m=0;for(var i=0;i<n;i++){var b=getBest(p,i);if(b){d++;s+=b.s;m+=b.m}}
     h+='<tr><td><a href="#/p/'+p+'">'+PARTS[p].name+'</a></td><td>'+d+' / '+n+'</td><td>'+(m?Math.round(s/m*100)+' %':'-')+'</td></tr>'}
   h+='</table></div><button class="btn sec2" type="button" id="rst">Borrar mi progreso</button>';
@@ -287,6 +297,7 @@ function route(){
   if(r[0]==="p"&&PARTS[r[1]]){ if(r[2]) model(+r[1],+r[2]-1); else partList(+r[1]); }
   else if(r[0]==="simulacro"){ if(r[1]) mock(+r[1]-1); else mockMenu(); }
   else if(r[0]==="progreso") progress();
+  else if(window.extraRoute&&window.extraRoute(r,app,setNav)){}
   else home();
   top();
 }

@@ -8,6 +8,8 @@ Modelos de examen del Cambridge C2 Proficiency (CPE), parte por parte, con corre
 
 Todos los textos y ejercicios son originales, escritos para practicar. No son materiales oficiales de Cambridge.
 
+- Practica rapida pregunta a pregunta, flashcards con repaso espaciado, teoria y consejos, lista de errores y contador de progreso. Todo se guarda en el navegador.
+
 ## Como funciona
 
 Web estatica: `index.html`, `app.css`, `app.js` y los ejercicios en `data/p1.js` ... `data/p8.js`.
